@@ -92,6 +92,8 @@ class flagwindow(QMainWindow):
         std = self.ui.stdlineedit.text().strip()
         include_path = self.ui.Ilineedit.text().strip()
         include_file = self.ui.includelineedit.text().strip()
+        optim_flag = self.ui.Optimflagcombobox.currentText()
+        
 
         if std:
             flags.append(f"-std={std.removeprefix('-std=').removeprefix('-std ')}")
@@ -99,15 +101,19 @@ class flagwindow(QMainWindow):
             flags.append(f"-I{include_path.removeprefix('-I')}")
         if include_file:
             flags.extend(["-include", include_file])
+        if optim_flag != "-O0":
+            flags.append(optim_flag)
         self.compilercommand[1:1] = flags
         if self.ui.lmcheckbox.isChecked():
             self.compilercommand.append("-lm")
+        
         self.getcompilercommand()
         QMessageBox.information(self,"Flag Setting","The settings were saved successfully")
         self.ui.stdlineedit.clear()
         self.ui.Ilineedit.clear()
         self.ui.includelineedit.clear()
         self.ui.lmcheckbox.setChecked(False)
+        self.ui.Optimflagcombobox.setCurrentText("-O0")
         self.hide()
         return self.compilercommand.copy()
 

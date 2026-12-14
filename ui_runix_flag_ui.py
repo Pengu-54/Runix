@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'runix_flag_uiXxCTSx.ui'
+## Form generated from reading UI file 'runix_flag_uihCqrgt.ui'
 ##
 ## Created by: Qt User Interface Compiler version 6.12.0
 ##
@@ -15,9 +15,9 @@ from PyQt6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QFont, QFontDatabase, QGradient, QIcon,
     QImage, QKeySequence, QLinearGradient, QPainter,
     QPalette, QPixmap, QRadialGradient, QTransform)
-from PyQt6.QtWidgets import (QApplication, QCheckBox, QHBoxLayout, QLineEdit,
-    QMainWindow, QPushButton, QSizePolicy, QSpacerItem,
-    QVBoxLayout, QWidget)
+from PyQt6.QtWidgets import (QApplication, QCheckBox, QComboBox, QHBoxLayout,
+    QLineEdit, QMainWindow, QPushButton, QSizePolicy,
+    QSpacerItem, QVBoxLayout, QWidget)
 
 class Ui_FlagWindow(object):
     def setupUi(self, FlagWindow):
@@ -50,6 +50,19 @@ class Ui_FlagWindow(object):
         self.includelineedit.setClearButtonEnabled(False)
 
         self.verticalLayout.addWidget(self.includelineedit)
+
+        self.Optimflagcombobox = QComboBox(self.centralwidget)
+        self.Optimflagcombobox.addItem("")
+        self.Optimflagcombobox.addItem("")
+        self.Optimflagcombobox.addItem("")
+        self.Optimflagcombobox.addItem("")
+        self.Optimflagcombobox.addItem("")
+        self.Optimflagcombobox.addItem("")
+        self.Optimflagcombobox.addItem("")
+        self.Optimflagcombobox.addItem("")
+        self.Optimflagcombobox.setObjectName(u"Optimflagcombobox")
+
+        self.verticalLayout.addWidget(self.Optimflagcombobox)
 
         self.lmcheckbox = QCheckBox(self.centralwidget)
         self.lmcheckbox.setObjectName(u"lmcheckbox")
@@ -88,10 +101,19 @@ class Ui_FlagWindow(object):
 
     def retranslateUi(self, FlagWindow):
         FlagWindow.setWindowTitle(QCoreApplication.translate("FlagWindow", u"Flags", None))
-        self.stdlineedit.setPlaceholderText(QCoreApplication.translate("FlagWindow", u"-std #Example c++20", None))
+        self.stdlineedit.setPlaceholderText(QCoreApplication.translate("FlagWindow", u"-std", None))
         self.Ilineedit.setText("")
-        self.Ilineedit.setPlaceholderText(QCoreApplication.translate("FlagWindow", u"-I #Example /Home/User/Projects", None))
-        self.includelineedit.setPlaceholderText(QCoreApplication.translate("FlagWindow", u"-include #Example Config.h", None))
+        self.Ilineedit.setPlaceholderText(QCoreApplication.translate("FlagWindow", u"-I", None))
+        self.includelineedit.setPlaceholderText(QCoreApplication.translate("FlagWindow", u"-include", None))
+        self.Optimflagcombobox.setItemText(0, QCoreApplication.translate("FlagWindow", u"-O0", None))
+        self.Optimflagcombobox.setItemText(1, QCoreApplication.translate("FlagWindow", u"-O1", None))
+        self.Optimflagcombobox.setItemText(2, QCoreApplication.translate("FlagWindow", u"-O2", None))
+        self.Optimflagcombobox.setItemText(3, QCoreApplication.translate("FlagWindow", u"-O3", None))
+        self.Optimflagcombobox.setItemText(4, QCoreApplication.translate("FlagWindow", u"-Os", None))
+        self.Optimflagcombobox.setItemText(5, QCoreApplication.translate("FlagWindow", u"-Oz", None))
+        self.Optimflagcombobox.setItemText(6, QCoreApplication.translate("FlagWindow", u"-Og", None))
+        self.Optimflagcombobox.setItemText(7, QCoreApplication.translate("FlagWindow", u"-Ofast", None))
+
         self.lmcheckbox.setText(QCoreApplication.translate("FlagWindow", u"-lm", None))
         self.cancelbutton.setText(QCoreApplication.translate("FlagWindow", u"Cancel", None))
         self.savebutton.setText(QCoreApplication.translate("FlagWindow", u"Save", None))

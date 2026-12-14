@@ -1,6 +1,6 @@
 # Maintainer: Pengu-54
 pkgname=runix
-pkgver=1.7.1
+pkgver=1.8
 pkgrel=1
 pkgdesc="Universal file runner for Linux — drop a file, Runix runs or compiles it"
 arch=('any')
@@ -54,9 +54,9 @@ package() {
     install -Dm644 runix_library.py        "$pkgdir/usr/share/runix/runix_library.py"
     install -Dm644 ui_runix_library.py     "$pkgdir/usr/share/runix/ui_runix_library.py"
 
-    # Icon
+    # Icon (theme name "runix" matches desktop entry)
     install -Dm644 Runix.svg \
-        "$pkgdir/usr/share/icons/hicolor/scalable/apps/Runix.svg"
+        "$pkgdir/usr/share/icons/hicolor/scalable/apps/runix.svg"
 
     # Desktop entry
     install -Dm644 runix.desktop \
@@ -64,9 +64,9 @@ package() {
 
     # Launcher (cd so relative imports work)
     install -dm755 "$pkgdir/usr/bin"
-    cat > "$pkgdir/usr/bin/runix" << 'EOF'
+    cat > "$pkgdir/usr/bin/runix" << 'LAUNCHER'
 #!/bin/bash
 cd /usr/share/runix && exec python3 Runix.py "$@"
-EOF
+LAUNCHER
     chmod 755 "$pkgdir/usr/bin/runix"
 }

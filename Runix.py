@@ -450,6 +450,10 @@ def checkstartup():
     terminalsettings = False
     ccompilestatus = False
     cppcompilestatus = False
+    arg = False
+    argstatus = False
+    argfile = False
+    filearg = False
     if len(sys.argv) > 1:
         for file in sys.argv[1:]:
                 if file == "--compile":
@@ -489,7 +493,33 @@ def checkstartup():
                     elif cppcompilestatus == True:
                         setcppcompiler(file)   
                     else:
-                        runfile(file,compilestatus)
+                        result = []
+                        if file == "--file":
+                            filearg = True
+                            continue
+
+                        if compilestatus == False and decompilestatus == False and ccompilestatus == False and cppcompilestatus == False and filearg == False:
+                            if terminalsettings == False:
+                                for i in sys.argv[1:]:
+                                    if i == file and os.path.exists(file) and argfile == False :
+                                        arg = True
+                                        argfile = True
+                                    if arg == True:
+                                        result.append(i)
+                                    else:
+                                        result = None
+                                if result != None:
+                                    if not os.path.exists(path):
+                                        os.mkdir(path)
+                                    with open(f"{path}/runarguments.txt","w") as f:
+                                        del result[0]
+                                        f.write(shlex.join(result))
+                                
+                        if argstatus == False:
+                            runfile(file,compilestatus)
+                            if filearg != True:
+                                break
+                
     else:
         main()
 

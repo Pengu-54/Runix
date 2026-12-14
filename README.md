@@ -1,16 +1,18 @@
 # Runix
 
-A universal file runner for Linux. Drop a file, Runix figures out the language and runs it — no terminal needed.
+A universal file runner for Linux. Drop a file, Runix figures out the language and runs it — no IDE required.
 
 > Born out of frustration with Linux file managers not having a proper "Run" option for scripts.
+
+**Version 1.8**
 
 ## Features
 
 - Supports 18 programming languages, plus JAR files and ELF binaries
 - Drag & drop or file picker
 - Compile-only or compile & run
-- Program arguments (right-click **Run**)
-- Custom compiler flags for C/C++ (`-std`, `-I`, `-include`, `-lm`)
+- Program arguments (GUI and **CLI**)
+- Custom compiler flags for C/C++ (`-std`, `-I`, `-include`, `-lm`, **optimization `-O0`…`-Ofast`**)
 - **Automatic C/C++ library detection** (Qt, GTK, GLFW, Vulkan, SDL2, SFML, ncurses, curl, math, …)
 - Decompile ELF binaries and JAR files (objdump, retdec, jadx)
 - Recently run **files** and **commands** (copy the exact compile/run line)
@@ -20,6 +22,15 @@ A universal file runner for Linux. Drop a file, Runix figures out the language a
 - Built-in help and one-click settings reset
 - Keyboard shortcuts
 - File manager integration via `.desktop` file ("Open with Runix")
+
+## What's new in 1.8
+
+- **CLI program arguments:** `runix script.py arg1 arg2`
+- **`--file` mode** for running multiple files without treating later paths as arguments
+- **Compiler optimization flags** in the C/C++ flags window (`-O0` … `-Ofast`, `-Os`, `-Oz`, `-Og`)
+- More robust auto library detection (safe `pkg-config` handling)
+- Failed compiles are no longer written to the command history
+- History size warning when MRRC / recent-files lists grow large
 
 ## Supported Languages
 
@@ -69,6 +80,8 @@ A universal file runner for Linux. Drop a file, Runix figures out the language a
 
 ## Program Arguments
 
+### In the window
+
 Right-click the **Run** button to pass arguments to the program you are about to run. Type them the way you would in a shell:
 
 ```
@@ -80,8 +93,26 @@ The program receives three arguments: `5`, `--verbose` and `hello world`.
 Notes:
 
 - Works for interpreted languages, compiled languages (the compiled program receives them), JAR files and ELF binaries.
-- Arguments are **single-use**. They are cleared after you run the file, and also when you select another file or close the current one (`Esc`).
-- Arguments apply to the graphical window only, not to the command line mode.
+- Arguments set in the GUI are **single-use**. They are cleared after you run the file, and also when you select another file or close the current one (`Esc`).
+
+### On the command line
+
+Arguments after the first file are passed to the program:
+
+```bash
+runix script.py Alice 42
+runix main.cpp --verbose
+```
+
+Rules:
+
+| Command | Behavior |
+|---------|----------|
+| `runix file.py a b` | Run `file.py` with program args `a` `b` |
+| `runix --file a.py b.py` | Run both files (no program args) |
+| `runix --compile file.c` | Compile only (program args are ignored) |
+
+`--file` only needs to appear once; every path after it is treated as a file to run, not as an argument.
 
 ## Compiler Flags (C / C++)
 
@@ -92,6 +123,7 @@ Right-click the **Compile** button to open the flags window. It is available for
 | `-std` | `-std=<value>` | `c++20` |
 | `-I` | `-I<path>` | `/home/user/project/include` |
 | `-include` | `-include <file>` | `config.h` |
+| Optimization | `-O0` … `-O3`, `-Os`, `-Oz`, `-Og`, `-Ofast` | `-O2` (default `-O0` is not added) |
 | `-lm` (checkbox) | `-lm` | Links the math library |
 
 Press **Save** to apply the flags, then use **F5** (compile & run) or **F6** (compile only) as usual.
@@ -120,25 +152,24 @@ Built-in detections (defaults; stored in `~/.config/runix/librarys.json` on firs
 | `#include <curl/curl.h>` | `pkg-config libcurl` |
 | `#include <SFML/Graphics.hpp>` | `pkg-config sfml-all` (fallback sfml-graphics) |
 | `#include <SDL2/SDL.h>` | `pkg-config sdl2` |
-| `#include <ncurses.h>` | `pkg-config ncurses` |
+| `#include <ncurses.h>` | `pkg-config ncurses` (fallback `-lncurses`) |
 
-You can add more headers and flags from the **library** UI (or by editing `librarys.json`).  
-`pkg-config` is recommended for packages that ship a `.pc` file (`pkgconf` on Arch).
+You can add more headers and flags from the **library** UI (or by editing `librarys.json`).
+
+If `pkg-config` is missing or a package is not installed, Runix skips that entry instead of crashing. Install `pkgconf` for the best results.
 
 The exact command Runix ran (including auto flags) appears under **Most Recently Run Command**.
 
-## Recently Run Files and Commands
+## History (Ctrl+H)
 
-Press `Ctrl+H` (or right-click the file button) to open the history window. The drop-down at the top switches between two lists:
-
-- **Most Recently Run Files** — click a file to select it again.
+- **Most Recently Run Files** — reopen a file you ran before.
 - **Most Recently Run Command** — shows the exact command Runix ran, with any compiler flags and program arguments. Click a command to copy it to the clipboard, then paste it into a terminal.
 
-Both lists have a search box and a **Clear** button.
+Only successful compiles are recorded. If a history file grows very large (~1 MB), Runix can offer to reset it when the window opens.
 
 ## Custom Languages
 
-Runix runs the languages in the table above out of the box. For any other language, add it yourself in the **Add Language** window. Each language you add is saved as a small JSON file in `~/.config/runix/custom_lang/` (for example `.f90.json`).
+Built-in languages work out of the box. For any other language, add it yourself in the **Add Language** window. Each language you add is saved as a small JSON file in `~/.config/runix/custom_lang/` (for example `.f90.json`).
 
 The window asks for:
 
@@ -199,27 +230,28 @@ Open the settings with `Ctrl+.` or the `...` button.
 | Default decompiler/disassembler | objdump or retdec for ELF binaries |
 | Runix | Display backend, help and reset |
 
-### Runix tab
-
-- **Display Backend** — choose **X11** (default) or **Wayland**. Restart Runix for the change to take effect. Wayland needs the `qt6-wayland` package.
-- **Help** — shortcuts and right-click menus at a glance.
-- **Reset Settings** — restores the default settings after a confirmation.
+**Reset Settings** restores the default settings after a confirmation (custom languages and your library list under `~/.config/runix/` may be cleared depending on reset scope).
 
 ## Installation
 
-### AUR
-
-An AUR package is planned. AUR submissions are currently restricted, so for now use the manual install below.
-
-### Manual (via PKGBUILD)
+### AUR / makepkg
 
 ```bash
 git clone https://github.com/Pengu-54/Runix
 cd Runix
+# optional: set a real checksum
+# makepkg -g >> PKGBUILD   # then replace sha256sums=('SKIP')
 makepkg -si
 ```
 
 Replace `sha256sums=('SKIP')` with the real checksum before publishing (`makepkg -g`).
+
+### From a release tarball
+
+```bash
+# after extracting the v1.8 source
+makepkg -si
+```
 
 ## Dependencies
 
@@ -241,17 +273,17 @@ Optional (install what you need):
 ## Command Line Usage
 
 ```bash
-runix file.py              # Run a file
-runix file1.py file2.c     # Run several files
-runix --compile file.c     # Compile only
-runix --decompile binary   # Decompile an ELF binary or JAR
+runix                          # Open the window
+runix file.py                  # Run a file
+runix file.py arg1 arg2        # Run with program arguments
+runix --file a.py b.py         # Run several files (not as args)
+runix --compile file.c         # Compile only
+runix --decompile binary       # Decompile an ELF binary or JAR
 
-runix --setterminal Kitty  # Set the default terminal
-runix --setccompiler gcc   # Set the default C compiler (gcc or clang)
-runix --setcppcompiler g++ # Set the default C++ compiler (g++ or clang++)
+runix --setterminal Kitty      # Set the default terminal
+runix --setccompiler gcc       # Set the default C compiler (gcc or clang)
+runix --setcppcompiler g++     # Set the default C++ compiler (g++ or clang++)
 ```
-
-Running `runix` without arguments opens the window.
 
 ## Security
 
