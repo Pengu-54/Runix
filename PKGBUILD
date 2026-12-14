@@ -1,6 +1,6 @@
 # Maintainer: Pengu-54
 pkgname=runix
-pkgver=1.8
+pkgver=1.8.1
 pkgrel=1
 pkgdesc="Universal file runner for Linux — drop a file, Runix runs or compiles it"
 arch=('any')
@@ -66,7 +66,7 @@ package() {
     install -dm755 "$pkgdir/usr/bin"
     cat > "$pkgdir/usr/bin/runix" << 'LAUNCHER'
 #!/bin/bash
-cd /usr/share/runix && exec python3 Runix.py "$@"
+exec python3 /usr/share/runix/Runix.py "$@"
 LAUNCHER
     chmod 755 "$pkgdir/usr/bin/runix"
 }
